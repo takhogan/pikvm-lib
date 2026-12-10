@@ -1,5 +1,5 @@
 from pikvm_lib.pikvm_aux.pikvm_endpoints_base import PiKVMEndpoints
-from pikvm_lib.keymaps import KEYMAP_PYAUTOGUI, TEXT_KEYMAP, TYPEABLE_CHARACTERS, describe_untypeable, text_to_keys
+from pikvm_lib.keymaps import KEYMAP_PYAUTOGUI, TYPEABLE_CHARACTERS, describe_untypeable
 import time
 
 
@@ -25,24 +25,6 @@ class PiKVMKeyboard(PiKVMEndpoints):
         self.keyDown(key)
         time.sleep(delay)
         self.keyUp(key)
-
-    def write(self, text, interval=0.0, delay=0.05):
-        """Types text exactly, or raises ValueError naming the first character
-        there is no key for (and its position) before typing anything.
-        "\r\n", "\n" and a lone "\r" are each one Enter, "\t" is Tab."""
-        for key in text_to_keys(text):
-            code, shift = TEXT_KEYMAP[key]
-            if shift:
-                self.ws_client._send_with_retry(self.ws_client._create_event("ShiftLeft", "true"))
-            self.ws_client._send_with_retry(self.ws_client._create_event(code, "true"))
-            time.sleep(delay)
-            self.ws_client._send_with_retry(self.ws_client._create_event(code, "false"))
-            if shift:
-                self.ws_client._send_with_retry(self.ws_client._create_event("ShiftLeft", "false"))
-            if interval:
-                time.sleep(interval)
-
-    typewrite = write
 
     def hotkey(self, *keys):
         for key in keys:
